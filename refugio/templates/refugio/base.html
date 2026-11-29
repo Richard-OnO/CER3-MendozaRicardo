@@ -20,21 +20,32 @@
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
-                            <a class="nav-link active" aria-current="page" href="{% url 'home' %}">Inicio</a>
+                            <a class="nav-link" href="{% url 'home' %}">Inicio</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'catalogo' %}">Catálogo de Mascotas</a>
                         </li>
                         {% if user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'gestion' %}">Gestión Interna</a>
+                                <a class="nav-link" href="{% url 'favoritos' %}">Mis Favoritos</a>
                             </li>
+                            {% if user.is_staff %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'gestion' %}">Gestión Interna</a>
+                                </li>
+                            {% endif %}
                             <li class="nav-item">
-                                <a class="nav-link text-danger fw-semibold" href="{% url 'logout' %}">Cerrar Sesión ({{ user.username }})</a>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="nav-link text-danger fw-semibold border-0 bg-transparent">Cerrar Sesión ({{ user.username }})</button>
+                                </form>
                             </li>
                         {% else %}
                             <li class="nav-item">
-                                <a class="nav-link btn btn-primary text-white btn-sm px-3 ms-lg-2" href="{% url 'login' %}">Iniciar Sesión</a>
+                                <a class="nav-link" href="{% url 'login' %}">Iniciar Sesión</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link btn btn-primary text-white btn-sm px-3 ms-lg-2" href="{% url 'registro' %}"> Registrarse</a>
                             </li>
                         {% endif %}
                     </ul>
