@@ -55,7 +55,7 @@ def registrar_usuario(request):
     else:
         form=UserCreationForm()
 
-    (request, 'refugio/registro.html', {'form': form})
+    return render(request, 'refugio/registro.html', {'form': form})
 
 @login_required(login_url='login')
 def gestion_mascotas(request):
