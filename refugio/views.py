@@ -40,3 +40,4 @@ def cerrar_sesion(request):
 @login_required(login_url='login')
 def gestion_mascotas(request):
     return render(request, 'refugio/gestion.html')
+
