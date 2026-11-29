@@ -5,6 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Mascota, Especie, Favorito
 
+class RegistroForm(UserCreationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs.update({'class': 'form-control form-control-lg'})
+
 def home(request):
     return render(request, 'refugio/home.html')
 
@@ -35,6 +41,8 @@ def iniciar_sesion(request):
             return redirect('home')
     else:
         form = AuthenticationForm()
+    for campo in form.fields.values():
+        campo.widget.attrs.update({'class': 'form-control form-control-lg'})
     return render(request, 'refugio/login.html', {'form': form})
 
 def cerrar_sesion(request):
@@ -45,15 +53,16 @@ def cerrar_sesion(request):
 
 
 def registrar_usuario(request):
-    if request.method =='POST':
-        form = UserCreationForm(request.POST)
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+
         if form.is_valid():
             usuario = form.save()
             login(request, usuario)
             messages.success(request, 'Tu cuenta fue creada correctamente')
             return redirect('home')
     else:
-        form=UserCreationForm()
+        form = RegistroForm()
 
     return render(request, 'refugio/registro.html', {'form': form})
 
