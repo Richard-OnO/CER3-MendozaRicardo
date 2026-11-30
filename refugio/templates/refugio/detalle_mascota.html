@@ -20,6 +20,51 @@
                         <p class="mb-2"><strong>Sexo:</strong> {{ mascota.sexo }}</p>
                         <p class="mb-3"> <strong>Edad aproximada:</strong> {{ mascota.edad_aproximada }}</p>
                         <p class="card-text text-secondary mb-4">{{ mascota.descripcion }}</p>
+                        {% if informacion_especie %}
+                            <hr>
+                            <h5 class="text-primary fw-bold mb-3">
+                                Información complementaria de la especie
+                            </h5>
+
+                            {% if informacion_especie.nombre_cientifico %}
+                                <p>
+                                    <strong>Nombre científico:</strong>
+                                    {{ informacion_especie.nombre_cientifico }}
+                                </p>
+                            {% endif %}
+
+                            {% if informacion_especie.reino %}
+                                <p>
+                                    <strong>Reino:</strong>
+                                    {{ informacion_especie.reino }}
+                                </p>
+                            {% endif %}
+
+                            {% if informacion_especie.clase %}
+                                <p>
+                                    <strong>Clase:</strong>
+                                    {{ informacion_especie.clase }}
+                                </p>
+                            {% endif %}
+
+                            {% if informacion_especie.orden %}
+                                <p>
+                                    <strong>Orden:</strong>
+                                    {{ informacion_especie.orden }}
+                                </p>
+                            {% endif %}
+
+                            {% if informacion_especie.familia %}
+                                <p>
+                                    <strong>Familia:</strong>
+                                    {{ informacion_especie.familia }}
+                                </p>
+                            {% endif %}
+
+                            <small class="text-muted">
+                                Información proporcionada por GBIF.
+                            </small>
+                        {% endif %}
                         <div class="mt-auto">
                             <!-- Botones -->
                             {% if user.is_authenticated %}

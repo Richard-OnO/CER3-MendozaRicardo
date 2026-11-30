@@ -23,7 +23,8 @@ class Mascota(models.Model):
     edad_aproximada = models.CharField(max_length=50) 
     imagen = models.URLField(help_text="URL de la imagen de la mascota")
     especie = models.ForeignKey(Especie, on_delete=models.CASCADE, related_name='mascotas')
-
+    raza = models.CharField(max_length=100)
+    
     def __str__(self):
         return f"{self.nombre} ({self.especie.nombre})"
 
