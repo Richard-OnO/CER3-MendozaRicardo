@@ -1,7 +1,31 @@
 {% extends 'refugio/base.html' %}
 
-{% block title %}Favoritos - Refugio Huellitas{% endblock %}
+{% block title %}Mis favoritos - Refugio Huellitas{% endblock %}
 
 {% block content %}
-
+<div class="container py-4">
+    <h2 class="mb-4">Mis mascotas favoritas</h2>
+    {% if lista_de_favoritos %}
+        <div class="row g-4">
+            {% for favorito in lista_de_favoritos %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <img src="{{ favorito.mascota.imagen}}"class="card-img-top" alt="{{ favorito.mascota.nombre }}"style="height: 250px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title"> {{ favorito.mascota.nombre }}</h5>
+                            <p class="text-muted"> {{ favorito.mascota.especie }} </p>
+                            <a href="{% url 'detalle_mascota' favorito.mascota.pk %}"class="btn btn-primary w-100"> Ver mascota</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Todavía no tienes mascotas favoritas.
+            Explora nuestro catálogo y guarda las que más te gusten.
+        </div>
+        <a href="{% url 'catalogo' %}" class="btn btn-primary">Explorar mascotas</a>
+    {% endif %}
+</div>
 {% endblock %}

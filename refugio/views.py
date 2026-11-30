@@ -6,8 +6,15 @@ from django.contrib import messages
 from .models import Mascota, Especie, Favorito
 
 class RegistroForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        fields = ('username','first_name','last_name','email',)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['first_name'].required = True
+        self.fields['last_name'].required = True
+        self.fields['email'].required = True
+
         for campo in self.fields.values():
             campo.widget.attrs.update({'class': 'form-control form-control-lg'})
 

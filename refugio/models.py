@@ -28,12 +28,12 @@ class Mascota(models.Model):
         return f"{self.nombre} ({self.especie.nombre})"
 
 class Favorito(models.Model):
-    id= models.AutoField(primary_key=True)
-    usuario= models.ForeignKey(User, on_delete= models.CASCADE, related_name= 'favoritos')
-    mascota = models.ForeignKey(Mascota,on_delete=models.ForeignKey, related_name='usuarios_favoritos')
+    id = models.AutoField(primary_key=True)
+    usuario = models.ForeignKey(User,on_delete=models.CASCADE,related_name='favoritos')
+    mascota = models.ForeignKey(Mascota,on_delete=models.CASCADE,related_name='usuarios_favoritos')
 
     class Meta:
-        unique_together = ('usuario','mascota')
+        unique_together = ('usuario', 'mascota')
 
-        def __str__(self):
-            return f"{self.usuario.username} - {self.mascota.nombre}"
+    def __str__(self):
+        return f"{self.usuario.username} - {self.mascota.nombre}"
