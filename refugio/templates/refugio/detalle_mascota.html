@@ -9,7 +9,7 @@
         <div class="card shadow-sm border-0 overflow-hidden bg-white">
             <div class="row g-0">
                 <div class="col-12 col-md-5">
-                    <img src="{{ mascota.imagen }}" class="img-fluid w-100 h-100 object-fit-cover" alt="{{ mascota.nombre }}" style="min-height: 300px;">
+                    <img src="{{ mascota.imagen }}" class="img-fluid w-100" alt="{{ mascota.nombre }}" style="min-height: 300px;">
                 </div>
                 <div class="col-12 col-md-7">
                     <!-- Informacion de la mascota -->
@@ -20,50 +20,67 @@
                         <p class="mb-2"><strong>Sexo:</strong> {{ mascota.sexo }}</p>
                         <p class="mb-3"> <strong>Edad aproximada:</strong> {{ mascota.edad_aproximada }}</p>
                         <p class="card-text text-secondary mb-4">{{ mascota.descripcion }}</p>
-                        {% if informacion_especie %}
+                        {% if informacion_raza %}
                             <hr>
-                            <h5 class="text-primary fw-bold mb-3">
-                                Información complementaria de la especie
-                            </h5>
-
-                            {% if informacion_especie.nombre_cientifico %}
-                                <p>
-                                    <strong>Nombre científico:</strong>
-                                    {{ informacion_especie.nombre_cientifico }}
-                                </p>
+                            <h5 class="text-primary fw-bold mb-3"> Información complementaria de la raza</h5>
+                            {% if informacion_raza.imagen %}
+                                <img src="{{ informacion_raza.imagen }}"class="img-fluid rounded mb-3"alt="{{ informacion_raza.nombre }}"style="max-height: 180px;">
                             {% endif %}
-
-                            {% if informacion_especie.reino %}
-                                <p>
-                                    <strong>Reino:</strong>
-                                    {{ informacion_especie.reino }}
-                                </p>
+                            {% if informacion_raza.nombre %}
+                                <p><strong>Raza:</strong> {{ informacion_raza.nombre }}</p>
                             {% endif %}
-
-                            {% if informacion_especie.clase %}
-                                <p>
-                                    <strong>Clase:</strong>
-                                    {{ informacion_especie.clase }}
-                                </p>
+                            {% if informacion_raza.origen %}
+                                <p><strong>Origen:</strong> {{ informacion_raza.origen }}</p>
                             {% endif %}
-
-                            {% if informacion_especie.orden %}
-                                <p>
-                                    <strong>Orden:</strong>
-                                    {{ informacion_especie.orden }}
-                                </p>
+                            {% if informacion_raza.descripcion %}
+                                <p><strong>Descripción:</strong> {{ informacion_raza.descripcion }}</p>
                             {% endif %}
-
-                            {% if informacion_especie.familia %}
-                                <p>
-                                    <strong>Familia:</strong>
-                                    {{ informacion_especie.familia }}
-                                </p>
+                            {% if informacion_raza.temperamento %}
+                                <p><strong>Temperamento:</strong> {{ informacion_raza.temperamento }}</p>
                             {% endif %}
-
+                            {% if informacion_raza.esperanza_vida %}
+                                <p><strong>Esperanza de vida:</strong> {{ informacion_raza.esperanza_vida }}</p>
+                            {% endif %}
+                            {% if informacion_raza.peso %}
+                                <p><strong>Peso:</strong> {{ informacion_raza.peso }} kg</p>
+                            {% endif %}
+                            {% if informacion_raza.altura %}
+                                <p><strong>Altura:</strong> {{ informacion_raza.altura }} cm</p>
+                            {% endif %}
                             <small class="text-muted">
-                                Información proporcionada por GBIF.
+                                Información proporcionada por {{ informacion_raza.fuente }}.
                             </small>
+                        {% endif %}
+                        {% if informacion_reptil %}
+                            <hr>
+                            <h5 class="text-primary fw-bold mb-3">Información científica del reptil</h5>
+                            {% if informacion_reptil.imagen %}
+                                <img src="{{ informacion_reptil.imagen }}"class="img-fluid rounded mb-3"alt="{{ informacion_reptil.nombre_cientifico }}"style="max-height: 180px;">
+                            {% endif %}
+                            {% if informacion_reptil.nombre_cientifico %}
+                                <p><strong>Nombre científico:</strong> {{ informacion_reptil.nombre_cientifico }}</p>
+                            {% endif %}
+                            {% if informacion_reptil.nombre_comun %}
+                                <p><strong>Nombre común:</strong> {{ informacion_reptil.nombre_comun }}</p>
+                            {% endif %}
+                            {% if informacion_reptil.clase %}
+                                <p><strong>Clase:</strong> {{ informacion_reptil.clase }}</p>
+                            {% endif %}
+                            {% if informacion_reptil.orden %}
+                                <p><strong>Orden:</strong> {{ informacion_reptil.orden }}</p>
+                            {% endif %}
+                            {% if informacion_reptil.familia %}
+                                <p><strong>Familia:</strong> {{ informacion_reptil.familia }}</p>
+                            {% endif %}
+                            {% if informacion_reptil.observaciones %}
+                                <p><strong>Observaciones registradas:</strong> {{ informacion_reptil.observaciones }}</p>
+                            {% endif %}
+                            <small class="text-muted">
+                                Información proporcionada por iNaturalist.
+                            </small>
+                            {% if informacion_reptil.wikipedia %}
+                                <p class="mt-2"><a href="{{ informacion_reptil.wikipedia }}" target="_blank">Consultar más información</a> </p>
+                            {% endif %}
                         {% endif %}
                         <div class="mt-auto">
                             <!-- Botones -->

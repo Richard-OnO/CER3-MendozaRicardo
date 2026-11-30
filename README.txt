@@ -14,6 +14,13 @@
 #instalar dependencias
  pip install -r requirements.txt
 
+#Asegurar Keys
+   crear un archivo llamado .env en la misma carpeta que manage.py y escribir dentro de ese archivo 
+   
+   DJANGO_SECRET_KEY=colocar_aqui_una_clave_secreta
+   THE_DOG_API_KEY=colocar_aqui_la_clave_de_dog_api
+   THE_CAT_API_KEY=colocar_aqui_la_clave_de_cat_api
+
 #Aplicar migraciones de la base de datos
  python manage.py migrate
 

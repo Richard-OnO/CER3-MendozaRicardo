@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.forms import ModelForm
 import requests
+import os
 from .models import Mascota, Especie, Favorito
 
 class RegistroForm(UserCreationForm):
@@ -43,40 +44,119 @@ def lista_mascotas(request):
     especies = Especie.objects.all()
     return render(request, 'refugio/catalogo.html', {'mascotas': mascotas, 'especies': especies})
 
-def consultar_gbif(mascota):
-    nombres_cientificos = {
-        'camaleón velado': 'Chamaeleo calyptratus',
-        'camaleon velado': 'Chamaeleo calyptratus',
-    }
 
-    nombre_raza = mascota.raza.strip().lower()
-    nombre_busqueda = nombres_cientificos.get(
-        nombre_raza,
-        mascota.raza
-    )
+def consultar_api_razas(mascota):
+    especie = mascota.especie.nombre.lower()
+    raza = mascota.raza.strip()
+    if raza.lower() in ['mestizo', 'mestiza', 'sin raza definida', 'criollo']:
+        return None
+    
+    if 'perro' in especie:
+        url = 'https://api.thedogapi.com/v1/breeds/search'
+        clave = os.getenv('THE_DOG_API_KEY')
+        fuente = 'The Dog API'
+
+    elif 'gato' in especie:
+        url = 'https://api.thecatapi.com/v1/breeds/search'
+        clave = os.getenv('THE_CAT_API_KEY')
+        fuente = 'The Cat API'
+
+    else:
+        return None
+
+    if not clave:
+        return None
+
     try:
-        respuesta = requests.get(
-            'https://api.gbif.org/v1/species/match',
-            params={'name': nombre_busqueda},
-            timeout=10
-        )
+        respuesta = requests.get(url,params={'q': raza},headers={'x-api-key': clave},timeout=10)
         respuesta.raise_for_status()
-        datos = respuesta.json()
-        if datos.get('matchType') == 'NONE':
+        resultados = respuesta.json()
+
+        if not resultados:
+            return None
+
+        raza_encontrada = next(
+            (
+                r for r in resultados
+                if r.get('name', '').strip().lower() == raza.lower()
+            ),
+            resultados[0]
+        )
+
+        peso = raza_encontrada.get('weight', {})
+        altura = raza_encontrada.get('height', {})
+        imagen = raza_encontrada.get('image', {})
+
+        return {
+            'fuente': fuente,
+            'nombre': raza_encontrada.get('name'),
+            'origen': raza_encontrada.get('origin'),
+            'descripcion': raza_encontrada.get('description'),
+            'temperamento': raza_encontrada.get('temperament'),
+            'esperanza_vida': raza_encontrada.get('life_span'),
+            'peso': peso.get('metric') if isinstance(peso, dict) else None,
+            'altura': altura.get('metric') if isinstance(altura, dict) else None,
+            'imagen': imagen.get('url') if isinstance(imagen, dict) else None,
+        }
+
+    except requests.RequestException:
+        return None
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def consultar_inaturalist(mascota):
+    especie = mascota.especie.nombre.lower()
+    raza = mascota.raza.strip().lower()
+
+    if 'reptil' not in especie and 'camaleon' not in raza and 'camaleón' not in raza:
+        return None
+
+    nombres_cientificos = {'camaleón velado': 'Chamaeleo calyptratus','camaleon velado': 'Chamaeleo calyptratus', 'camaleón velado (del yemen)': 'Chamaeleo calyptratus','camaleon velado (del yemen)': 'Chamaeleo calyptratus',}
+
+    nombre_busqueda = nombres_cientificos.get(raza, mascota.raza)
+
+    try:
+        respuesta = requests.get('https://api.inaturalist.org/v1/taxa', params={'q': nombre_busqueda,'rank': 'species','per_page': 5,'locale': 'es'}, timeout=10)
+        respuesta.raise_for_status()
+        resultados = respuesta.json().get('results', [])
+
+        if not resultados:
+            return None
+
+        taxon = next(
+            (
+                t for t in resultados
+                if t.get('name', '').lower() == nombre_busqueda.lower()
+            ),
+            resultados[0]
+        )
+
+        antepasados = taxon.get('ancestors', [])
+        fotografia = taxon.get('default_photo') or {}
+
+        def buscar_clasificacion(categoria):
+            for antepasado in antepasados:
+                if antepasado.get('rank') == categoria:
+                    return antepasado.get('name')
             return None
 
         return {
-            'nombre_cientifico': datos.get('scientificName'),
-            'nombre_comun': datos.get('canonicalName'),
-            'reino': datos.get('kingdom'),
-            'clase': datos.get('class'),
-            'orden': datos.get('order'),
-            'familia': datos.get('family'),
-            'tipo_coincidencia': datos.get('matchType'),
+            'nombre_cientifico': taxon.get('name'),
+            'nombre_comun': taxon.get('preferred_common_name'),
+            'clase': buscar_clasificacion('class'),
+            'orden': buscar_clasificacion('order'),
+            'familia': buscar_clasificacion('family'),
+            'observaciones': taxon.get('observations_count'),
+            'imagen': fotografia.get('medium_url'),
+            'wikipedia': taxon.get('wikipedia_url'),
+            'fuente': 'iNaturalist',
         }
+
     except requests.RequestException:
         return None
-
+    except (ValueError, AttributeError, TypeError):
+        return None
 
 def detalle_mascota(request, pk):
     mascota = get_object_or_404(Mascota, pk=pk)
@@ -89,12 +169,14 @@ def detalle_mascota(request, pk):
             mascota=mascota
         ).exists()
 
-    informacion_especie = consultar_gbif(mascota)
+    informacion_raza = consultar_api_razas(mascota)
+    informacion_reptil = consultar_inaturalist(mascota)
 
     return render(request, 'refugio/detalle_mascota.html', {
         'mascota': mascota,
         'es_favorita': es_favorita,
-        'informacion_especie': informacion_especie,
+        'informacion_raza': informacion_raza,
+        'informacion_reptil': informacion_reptil,
     })
 
 
