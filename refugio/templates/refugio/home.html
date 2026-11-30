@@ -11,7 +11,8 @@
             <hr class="my-4">
             <p class="mb-4">Explora las mascotas disponibles o gestiona los datos del refugio.</p>
             <a class="btn btn-primary btn-lg w-100 w-md-auto mb-2 mb-md-0" href="{% url 'catalogo' %}" role="button">Ver Catálogo de Mascotas</a>
-
+            <hr>
+            <a class="btn btn-outline-secondary btn-sm"href="{% url 'api_mascotas' %}" role="button">Consultar API REST </a>
             {% if user.is_staff %}
                 <div class="mt-4">
                     <a href="/admin/" class="btn btn-outline-secondary btn-sm">Ir al Admin de Django</a>
